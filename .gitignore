@@ -1,0 +1,18 @@
+# Dependências e pastas geradas pelo Cordova (são recriadas no build)
+node_modules/
+platforms/
+plugins/
+
+# APKs e builds (o APK vai na aba Releases, não no código)
+*.apk
+*.aab
+
+# Chaves de assinatura (NUNCA subir)
+*.jks
+*.keystore
+
+# Arquivos do sistema e do editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

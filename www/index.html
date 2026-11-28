@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EscreveAki</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: gap: 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: blob:; media-src *">
+<style>
+@font-face{font-family:"Caveat";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/caveat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Caveat";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2")}
+:root{--page:#e9e4d8;--ink:#2b2a6b;--ink2:#5d5c8f;--bar:#fbf9f2;--line:#c9c3b3;--dlg:#fffdf5;--note:#f7e45c;--note2:#efd63a;--shadow:rgba(60,50,0,.28);
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1d1c1a;--ink:#dcdeff;--ink2:#b4b6e6;--bar:#2a2926;--line:#5a564d;--dlg:#2a2926;--shadow:rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--page:#1d1c1a;--ink:#dcdeff;--ink2:#b4b6e6;--bar:#2a2926;--line:#5a564d;--dlg:#2a2926;--shadow:rgba(0,0,0,.6)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--ink);font-family:"Caveat","Segoe Print","Bradley Hand",cursive;font-size:24px;line-height:1.15}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.screen{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto}
+.stage{flex:1;overflow:auto;padding:30px 16px 12px}
+.note{position:relative;background:linear-gradient(170deg,var(--note) 0%,var(--note2) 100%);min-height:100%;padding:44px 18px 28px 16px;border-radius:2px 2px 2px 38px / 2px 2px 2px 20px;box-shadow:6px 8px 14px var(--shadow);transform:rotate(-.6deg);color:#2b2a6b}
+.pin{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:34px;height:34px}
+.row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(43,42,107,.25)}
+.tag{flex:none;font-size:18px;font-weight:700;width:68px;text-align:right;opacity:.75;padding-top:2px}
+.box{flex:none;width:30px;height:30px;border:2.5px solid #2b2a6b;border-radius:4px;position:relative;margin-top:1px;background:rgba(255,255,255,.25)}
+.box.on::after{content:"";position:absolute;left:7px;top:0;width:9px;height:19px;border:solid #2b2a6b;border-width:0 4px 4px 0;transform:rotate(40deg)}
+.txt{flex:1;min-width:0;word-wrap:break-word}
+.date{display:block;font-size:17px;opacity:.65}
+.done .txt .t{text-decoration:line-through;opacity:.55}
+.del{flex:none;font-size:22px;opacity:.4;padding:0 4px}
+.recv{margin-top:26px}
+.recv h2{font-size:26px;margin:0 0 4px}
+.prog{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:20px}
+.bar{flex:1;height:12px;border:2px solid #2b2a6b;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.3)}
+.bar i{display:block;height:100%;background:#2b2a6b;width:0;transition:width .3s}
+.sub{margin-left:34px}
+.sub .row{border:0;padding:4px 0}
+.sub .box{width:24px;height:24px}
+.sub .box.on::after{left:5px;width:7px;height:14px;border-width:0 3px 3px 0}
+.empty{opacity:.7;padding:20px 0}
+.dock{display:flex;justify-content:space-around;align-items:flex-end;padding:10px 12px 12px;background:var(--bar);border-top:1px solid var(--line)}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:19px;min-width:84px;padding:6px 8px;border-radius:10px}
+.dock button:active{background:rgba(120,120,160,.18)}
+.dock svg{width:34px;height:34px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
+.top h1{font-size:28px;margin:0;flex:1}
+.btn{background:#2b2a6b;color:#fff;border-radius:10px;padding:8px 16px;font-size:21px}
+.btn.alt{background:transparent;color:inherit;border:2px solid var(--ink);color:var(--ink)}
+.card{background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px;color:var(--ink)}
+.card img{width:100%;border-radius:6px;display:block}
+.card textarea{width:100%;margin:8px 0;font:inherit;font-size:22px;background:transparent;color:inherit;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical;min-height:54px}
+.acts{display:flex;gap:8px}
+.acts button{border:1.5px solid var(--line);border-radius:8px;padding:2px 12px;font-size:20px}
+dialog{border:0;border-radius:14px;padding:18px;background:var(--dlg);color:var(--ink);width:min(92vw,420px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 10px;font-size:28px}
+dialog textarea{width:100%;font:inherit;font-size:24px;min-height:110px;background:transparent;color:inherit;border:2px solid var(--line);border-radius:8px;padding:8px}
+.dlgbar{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:56px;height:56px;border-radius:6px;border:3px solid transparent;box-shadow:2px 3px 6px var(--shadow)}
+.sw.sel{border-color:var(--ink)}
+.msg{font-size:19px;opacity:.75;margin:8px 0 0}
+.imp{margin-top:18px;border:2px dashed #2b2a6b;border-radius:10px;padding:6px 14px;font-size:21px;color:#2b2a6b;background:rgba(255,255,255,.25)}
+.err{color:#d6453d;font-size:20px;margin:6px 0 0;min-height:1em}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="home" class="screen">
+  <div class="stage">
+    <section class="note" id="note" aria-label="Post-it">
+      <svg class="pin" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="10" fill="#d23b3b"/><circle cx="16" cy="11" r="3" fill="#f08a8a"/><path d="M20 24 L14 38" stroke="#555" stroke-width="3" stroke-linecap="round"/></svg>
+      <div id="list"></div>
+      <div id="recv" class="recv"></div>
+    </section>
+  </div>
+  <nav class="dock" aria-label="Ações">
+    <button id="bCfg" aria-label="Configurações">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><circle cx="20" cy="20" r="5.5"/><path d="M17 4h6l1 4.5 3.5 1.8 4.3-1.7 3 5.2-3.4 3 .1 4 3.3 3-3 5.2-4.3-1.6-3.4 2-1 4.6h-6l-1-4.6-3.4-2-4.3 1.6-3-5.2 3.3-3 .1-4-3.4-3 3-5.2 4.3 1.7 3.5-1.8z"/></svg>
+      Configurações
+    </button>
+    <button id="bNew" aria-label="Novo lembrete">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 8h26v18l-8 8H7z"/><path d="M25 34v-8h8"/><path d="M20 13v8M16 17h8"/></svg>
+      Novo lembrete
+    </button>
+    <button id="bPh" aria-label="Fotos">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="9" width="30" height="23" rx="3"/><circle cx="20" cy="20.5" r="6"/><path d="M14 9l2-4h8l2 4"/></svg>
+      Fotos
+    </button>
+  </nav>
+</main>
+
+<section id="photos" class="screen hidden">
+  <header class="top">
+    <button id="phBack" class="btn alt" aria-label="Voltar">Voltar</button>
+    <h1>Fotos com legenda</h1>
+  </header>
+  <div class="stage" id="phList"></div>
+  <div class="dock" style="justify-content:center;gap:12px">
+    <button id="phAdd" class="btn alt" style="flex-direction:row;min-width:0">Adicionar fotos</button>
+    <button id="phExp" class="btn" style="flex-direction:row;min-width:0">Gerar pacote</button>
+  </div>
+  <input type="file" id="phFile" accept="image/*" multiple class="hidden">
+</section>
+
+<dialog id="dImp">
+  <h3>Importar do Craudio</h3>
+  <textarea id="impTxt" placeholder="Cole aqui o que o Craudio mandou"></textarea>
+  <p class="err" id="impErr" role="alert"></p>
+  <div class="dlgbar"><button class="btn alt" id="impNo">Cancelar</button><button class="btn" id="impYes">Importar</button></div>
+</dialog>
+
+<dialog id="dNew">
+  <h3>Novo lembrete</h3>
+  <textarea id="newTxt" placeholder="Escreva a ideia antes que ela fuja"></textarea>
+  <div class="dlgbar"><button class="btn alt" id="newNo">Cancelar</button><button class="btn" id="newYes">Salvar</button></div>
+</dialog>
+
+<dialog id="dCfg">
+  <h3>Plano de fundo</h3>
+  <div class="swatches" id="sws"></div>
+  <p class="msg">Mais opções de fundo e imagem entram numa próxima versão.</p>
+  <div class="dlgbar"><button class="btn" id="cfgOk">Fechar</button></div>
+</dialog>
+
+<dialog id="dPkg" style="max-height:92vh;overflow:auto">
+  <h3>Pacote pronto</h3>
+  <img id="pkgImg" alt="Pacote de fotos com legendas" style="width:100%;border-radius:8px;display:block">
+  <p class="msg">No celular, segure na imagem para salvar. No computador, clique com o botão direito.</p>
+  <div class="dlgbar" style="flex-wrap:wrap">
+    <a id="pkgDl" class="btn alt" download="pacote-postite.png" style="text-decoration:none">Baixar</a>
+    <button class="btn hidden" id="pkgShare">Compartilhar</button>
+    <button class="btn" id="pkgClose">Fechar</button>
+  </div>
+</dialog>
+
+<script src="cordova.js"></script>
+<script>
+(function(){
+"use strict";
+var KEY="postite.v1";
+var BGS=[
+ {n:"Amarelo",a:"#f7e45c",b:"#efd63a",page:null},
+ {n:"Rosa",a:"#f9b8cf",b:"#f19ab9",page:null},
+ {n:"Azul",a:"#a9dcf5",b:"#85c8ec",page:null},
+ {n:"Verde",a:"#c4eaa4",b:"#a8dc80",page:null}
+];
+function seed(){return {
+ bg:0,
+ items:[
+  {id:1,t:"Craudio, isso é um teste, se você ver a mensagem me responda",d:"26/11/26",done:true},
+  {id:2,t:"Terminar o app",d:"26/11/26",done:false},
+  {id:3,t:"Pedir ao Craudio para me explicar sobre o AI Lounge",d:"26/11/26",done:false}
+ ],
+ recv:[{id:10,title:"Cronograma memory-model",d:"26/11/26",steps:[
+  {t:"Ajustar",done:false},{t:"Conferir",done:true},{t:"Testar",done:false},{t:"Subir pro GitHub",done:false}
+ ]}],
+ next:100
+};}
+var S;
+function load(){try{var r=localStorage.getItem(KEY);S=r?JSON.parse(r):seed();}catch(e){S=seed();}
+ if(!S||!S.items)S=seed();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function hoje(){var d=new Date();function p(n){return String(n).padStart(2,"0");}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2);}
+
+function box(on,label,fn){var b=h("button","box"+(on?" on":""));b.setAttribute("role","checkbox");b.setAttribute("aria-checked",on?"true":"false");b.setAttribute("aria-label",label);b.onclick=fn;return b;}
+
+function render(){
+ var bg=BGS[S.bg]||BGS[0],n=$("note");
+ n.style.setProperty("--note",bg.a);n.style.setProperty("--note2",bg.b);
+ var L=$("list");L.textContent="";
+ if(!S.items.length&&!S.recv.length){L.appendChild(h("p","empty","Nada por aqui. Toque em Novo lembrete."));}
+ S.items.forEach(function(it){
+  var r=h("div","row"+(it.done?" done":""));
+  r.appendChild(box(it.done,"Marcar lembrete",function(){it.done=!it.done;save();render();}));
+  var t=h("div","txt");t.appendChild(h("span","date",it.d));t.appendChild(h("span","t",it.t));r.appendChild(t);
+  r.appendChild(h("span","tag","EU"));
+  var x=h("button","del","×");x.setAttribute("aria-label","Apagar lembrete");
+  x.onclick=function(){if(confirm("Apagar este lembrete?")){S.items=S.items.filter(function(i){return i!==it;});save();render();}};
+  r.appendChild(x);L.appendChild(r);
+ });
+ var R=$("recv");R.textContent="";
+ S.recv.forEach(function(g){
+  var done=g.steps.filter(function(s){return s.done;}).length,tot=g.steps.length,pct=tot?Math.round(done*100/tot):0;
+  R.appendChild(h("h2",null,"Recebido do Craudio · "+g.d));
+  var p=h("div","prog"),b=h("div","bar"),i=h("i");i.style.width=pct+"%";b.appendChild(i);
+  p.appendChild(h("span",null,pct+"%"));p.appendChild(b);p.appendChild(h("span",null,"concluído"));R.appendChild(p);
+  var head=h("div","row"+(pct===100?" done":""));
+  head.appendChild(box(pct===100,"Etapa inteira",function(){var v=pct!==100;g.steps.forEach(function(s){s.done=v;});save();render();}));
+  var t=h("div","txt");t.appendChild(h("span","t",g.title));head.appendChild(t);head.appendChild(h("span","tag","CRAUDIO"));var gx=h("button","del","×");gx.setAttribute("aria-label","Apagar cronograma");gx.onclick=function(){if(confirm("Apagar este cronograma?")){S.recv=S.recv.filter(function(q){return q!==g;});save();render();}};head.appendChild(gx);R.appendChild(head);
+  var sub=h("div","sub");
+  g.steps.forEach(function(s){
+   var r=h("div","row"+(s.done?" done":""));
+   r.appendChild(box(s.done,s.t,function(){s.done=!s.done;save();render();}));
+   var tt=h("div","txt");tt.appendChild(h("span","t",s.t));r.appendChild(tt);sub.appendChild(r);
+  });
+  R.appendChild(sub);
+ });
+ var ib=h("button","imp","Importar do Craudio");
+ ib.onclick=function(){$("impTxt").value="";$("impErr").textContent="";$("dImp").showModal();};
+ R.appendChild(ib);
+}
+
+/* Novo lembrete */
+$("bNew").onclick=function(){$("newTxt").value="";$("dNew").showModal();setTimeout(function(){$("newTxt").focus();},50);};
+$("newNo").onclick=function(){$("dNew").close();};
+$("newYes").onclick=function(){
+ var v=$("newTxt").value.trim();if(!v)return;
+ S.items.unshift({id:S.next++,t:v,d:hoje(),done:false});save();render();$("dNew").close();
+};
+
+/* Importar do Craudio */
+function parseImp(txt){
+ var lines=txt.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean),title="",steps=[];
+ lines.forEach(function(l){
+  var c=l.charAt(0);
+  if(c==="-"||c==="*"){var t=l.replace(/^[-*]\s*/,""),done=/^\[x\]/i.test(t);t=t.replace(/^\[[ xX]?\]\s*/,"").trim();if(t)steps.push({t:t,done:done});}
+  else if(!title)title=l;
+ });
+ return title&&steps.length?{title:title,steps:steps}:null;
+}
+$("impNo").onclick=function(){$("dImp").close();};
+$("impYes").onclick=function(){
+ var r=parseImp($("impTxt").value);
+ if(!r){$("impErr").textContent="Use uma linha de título e uma linha começando com - para cada etapa.";return;}
+ $("impErr").textContent="";
+ var g=null;S.recv.forEach(function(x){if(x.title.toLowerCase()===r.title.toLowerCase())g=x;});
+ if(g){var old={};g.steps.forEach(function(s){old[s.t.toLowerCase()]=s.done;});
+  r.steps.forEach(function(s){if(old[s.t.toLowerCase()])s.done=true;});g.steps=r.steps;g.d=hoje();}
+ else S.recv.unshift({id:S.next++,title:r.title,d:hoje(),steps:r.steps});
+ save();render();$("dImp").close();
+};
+
+/* Configurações */
+function swatches(){var w=$("sws");w.textContent="";
+ BGS.forEach(function(b,i){var s=h("button","sw"+(i===S.bg?" sel":""));s.style.background="linear-gradient(170deg,"+b.a+","+b.b+")";
+  s.setAttribute("aria-label",b.n);s.onclick=function(){S.bg=i;save();render();swatches();};w.appendChild(s);});}
+$("bCfg").onclick=function(){swatches();$("dCfg").showModal();};
+$("cfgOk").onclick=function(){$("dCfg").close();};
+
+/* Fotos (ficam só na memória desta tela) */
+var P=[];
+function show(which){$("home").classList.toggle("hidden",which!=="home");$("photos").classList.toggle("hidden",which!=="photos");}
+$("bPh").onclick=function(){show("photos");drawPh();};
+$("phBack").onclick=function(){show("home");};
+$("phAdd").onclick=function(){$("phFile").click();};
+$("phFile").onchange=function(e){
+ Array.prototype.forEach.call(e.target.files,function(f){
+  var url=URL.createObjectURL(f);P.push({url:url,cap:""});
+ });e.target.value="";drawPh();
+};
+function move(i,d){var j=i+d;if(j<0||j>=P.length)return;var t=P[i];P[i]=P[j];P[j]=t;drawPh();}
+function drawPh(){
+ var L=$("phList");L.textContent="";
+ if(!P.length){L.appendChild(h("p","empty","Adicione as fotos, ponha em ordem e escreva uma legenda curta em cada uma."));return;}
+ P.forEach(function(p,i){
+  var c=h("div","card"),im=h("img");im.src=p.url;im.alt="Foto "+(i+1);c.appendChild(im);
+  var ta=h("textarea");ta.placeholder="Legenda da foto "+(i+1);ta.value=p.cap;ta.oninput=function(){p.cap=ta.value;};c.appendChild(ta);
+  var a=h("div","acts"),u=h("button",null,"Subir"),d=h("button",null,"Descer"),x=h("button",null,"Remover");
+  u.onclick=function(){move(i,-1);};d.onclick=function(){move(i,1);};x.onclick=function(){P.splice(i,1);drawPh();};
+  a.appendChild(u);a.appendChild(d);a.appendChild(x);c.appendChild(a);L.appendChild(c);
+ });
+}
+function wrap(ctx,text,maxW){var words=(text||"").split(/\s+/),lines=[],cur="";
+ words.forEach(function(w){var t=cur?cur+" "+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;});
+ if(cur)lines.push(cur);return lines;}
+var pkgFile=null,pkgData=null;
+function temPlugin(){return !!(window.cordova&&window.plugins&&window.plugins.socialsharing);}
+$("pkgClose").onclick=function(){$("dPkg").close();};
+$("pkgShare").onclick=function(){if(temPlugin()&&pkgData){window.plugins.socialsharing.shareWithOptions({files:[pkgData],subject:"Pacote do Postite"},function(){},function(){});return;}if(pkgFile&&navigator.share){navigator.share({files:[pkgFile],title:"Pacote do Postite"}).catch(function(){});}};
+$("phExp").onclick=function(){
+ if(!P.length){drawPh();return;}
+ var W=1080,pad=36,fs=40,lh=52,imgs=[],n=0;
+ P.forEach(function(p,i){var im=new Image();im.onload=function(){imgs[i]=im;if(++n===P.length)build();};im.onerror=function(){imgs[i]=null;if(++n===P.length)build();};im.src=p.url;});
+ function build(){
+  var c=document.createElement("canvas"),x=c.getContext("2d");c.width=W;x.font=fs+"px sans-serif";
+  var blocks=[],H=pad;
+  P.forEach(function(p,i){var im=imgs[i];if(!im)return;var w=W-pad*2,hh=Math.round(im.height*w/im.width);
+   var lines=wrap(x,(i+1)+". "+p.cap,w);blocks.push({im:im,w:w,h:hh,lines:lines,y:H});H+=hh+14+lines.length*lh+pad;});
+  c.height=H;x.fillStyle="#fffdf5";x.fillRect(0,0,W,H);x.font=fs+"px sans-serif";x.textBaseline="top";
+  blocks.forEach(function(b){x.drawImage(b.im,pad,b.y,b.w,b.h);x.fillStyle="#2b2a6b";
+   b.lines.forEach(function(l,k){x.fillText(l,pad,b.y+b.h+14+k*lh);});});
+  c.toBlob(function(bl){
+   var u=URL.createObjectURL(bl);
+   try{pkgFile=new File([bl],"pacote-postite.png",{type:"image/png"});}catch(e){pkgFile=null;}
+   $("pkgImg").src=u;$("pkgDl").href=u;
+   pkgData=c.toDataURL("image/png");
+   var cord=temPlugin();
+   $("pkgShare").classList.toggle("hidden",!(cord||(pkgFile&&navigator.canShare&&navigator.canShare({files:[pkgFile]}))));
+   $("pkgDl").classList.toggle("hidden",cord);
+   $("dPkg").showModal();
+  },"image/png");
+ }
+};
+
+load();render();
+})();
+</script>
+</body>
+</html>

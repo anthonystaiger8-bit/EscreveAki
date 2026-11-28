@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.anthony.postite" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>EscreveAki</name>
+    <description>Post-it digital com lembretes, progresso de etapas e organizador de fotos com legenda.</description>
+    <author email="" href="https://github.com/anthonystaiger8-bit">Anthony William Staiger</author>
+    <content src="index.html" />
+    <allow-intent href="https://*/*" />
+    <preference name="Orientation" value="portrait" />
+    <preference name="BackgroundColor" value="#ff1d1c1a" />
+    <plugin name="cordova-plugin-x-socialsharing" />
+    <platform name="android">
+        <preference name="android-minSdkVersion" value="24" />
+    </platform>
+</widget>
